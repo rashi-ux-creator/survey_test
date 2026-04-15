@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --text: #1A1A1A;
+    --text-secondary: #5C5C5C;
+    --accent: #2D5A3D;
+    --accent-light: #E8F0EB;
+    --accent-hover: #1E3D29;
+    --border: #E0DDD8;
+    --error: #B33A3A;
+    --error-bg: #FDEAEA;
+    --warning: #C4841D;
+    --warning-bg: #FFF4E0;
+    --success: #2D5A3D;
+    --radius: 10px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .survey-container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  .survey-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .survey-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .survey-header p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  /* === SECTIONS === */
+  .section {
+    margin-bottom: 48px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .section-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+  }
+
+  /* === QUESTIONS === */
+  .question {
+    margin-bottom: 28px;
+  }
+
+  .question label,
+  .question .q-label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .question .q-hint {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+
+  /* === INPUTS === */
+  input[type="text"],
+  input[type="email"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+
+  /* === RADIO / CHECKBOX === */
+  .option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    font-size: 0.92rem;
+  }
+
+  .option-item:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .option-item input[type="radio"],
+  .option-item input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .option-item.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  /* === BRANCHING === */
+  .branch {
+    display: none;
+    margin-top: 16px;
+    padding-left: 16px;
+    border-left: 3px solid var(--accent-light);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .branch.visible {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === POINT ALLOCATION === */
+  .points-container {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .points-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .points-remaining {
+    font-size: 1.4rem;
+    font-weight: 700;
+    transition: color 0.2s;
+  }
+
+  .points-remaining.over {
+    color: var(--error);
+  }
+
+  .points-remaining.exact {
+    color: var(--success);
+  }
+
+  .points-remaining.under {
+    color: var(--warning);
+  }
+
+  .points-label {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .point-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0eeea;
+  }
+
+  .point-row:last-child {
+    border-bottom: none;
+  }
+
+  .point-row-label {
+    flex: 1;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .point-row-input {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .point-row-input input {
+    width: 64px;
+    text-align: center;
+    padding: 8px 4px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+  }
+
+  .point-row-input input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .point-bar {
+    width: 60px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .point-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .points-message {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    text-align: center;
+    display: none;
+  }
+
+  .points-message.show {
+    display: block;
+  }
+
+  .points-message.over {
+    background: var(--error-bg);
+    color: var(--error);
+  }
+
+  .points-message.under {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .points-message.exact {
+    background: var(--accent-light);
+    color: var(--success);
+  }
+
+  /* === SUBMIT === */
+  .submit-area {
+    margin-top: 48px;
+    text-align: center;
+  }
+
+  .submit-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 14px 48px;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .submit-btn:hover {
+    background: var(--accent-hover);
+  }
+
+  .submit-btn:active {
+    transform: scale(0.98);
+  }
+
+  .submit-btn:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+  }
+
+  .submit-status {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .submit-status.error {
+    color: var(--error);
+  }
+
+  /* === THANK YOU === */
+  .thank-you {
+    display: none;
+    text-align: center;
+    padding: 80px 20px;
+  }
+
+  .thank-you h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+
+  .thank-you p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  /* === PROGRESS === */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  /* === REQUIRED ASTERISK === */
+  .req { color: var(--error); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="survey-container" id="surveyForm">
+  
+  <div class="survey-header">
+    <h1>AI Usage Survey</h1>
+    <p>Help us understand how you currently use AI tools. This should take about 5–8 minutes.</p>
+  </div>
+
+  <!-- ============================== -->
+  <!-- SECTION 1: CONTEXT -->
+  <!-- ============================== -->
+  <div class="section" id="sec-context">
+    <div class="section-title">Context</div>
+    <div class="section-subtitle">About you and your current AI usage</div>
+
+    <!-- Q: Role -->
+    <div class="question">
+      <label for="role">What is your role? <span class="req">*</span></label>
+      <input type="text" id="role" placeholder="e.g. Policy Advisor, Data Analyst">
+    </div>
+
+    <!-- Q: Department -->
+    <div class="question">
+      <label for="department">Which department do you work in? <span class="req">*</span></label>
+      <input type="text" id="department" placeholder="e.g. Digital, Finance, Operations">
+    </div>
+
+    <!-- Q: Frequency -->
+    <div class="question">
+      <div class="q-label">How frequently do you use AI tools? <span class="req">*</span></div>
+      <div class="option-group" id="frequency-group">
+        <label class="option-item">
+          <input type="radio" name="frequency" value="Daily"> Daily
+        </label>
+        <label class="option-item">
+          <input type="radio" name="frequency" value="A few times a week"> A few times a week
+        </label>
+        <label class="option-item">
+          <input type="radio" name="frequency" value="A few times a month"> A few times a month
+        </label>
+        <label class="option-item">
+          <input type="radio" name="frequency" value="Rarely"> Rarely
+        </label>
+        <label class="option-item">
+          <input type="radio" name="frequency" value="Never"> Never
+        </label>
+      </div>
+    </div>
+
+    <!-- Q: Tasks -->
+    <div class="question">
+      <label for="tasks_ai">What tasks do you use AI for? <span class="req">*</span></label>
+      <textarea id="tasks_ai" placeholder="Describe the tasks you typically use AI to help with..."></textarea>
+    </div>
+
+    <!-- Q: AI assistants at work -->
+    <div class="question">
+      <div class="q-label">Which AI assistants (chat interfaces) do you use at work? <span class="req">*</span></div>
+      <span class="q-hint">Select all that apply</span>
+      <div class="option-group" id="ai-work-group">
+        <!-- ADD YOUR OPTIONS HERE -->
+        <label class="option-item"><input type="checkbox" name="ai_work" value="ChatGPT"> ChatGPT</label>
+        <label class="option-item"><input type="checkbox" name="ai_work" value="Claude"> Claude</label>
+        <label class="option-item"><input type="checkbox" name="ai_work" value="Gemini"> Gemini</label>
+        <label class="option-item"><input type="checkbox" name="ai_work" value="Copilot"> Copilot</label>
+        <!-- ADD MORE AS NEEDED -->
+        <label class="option-item"><input type="checkbox" name="ai_work" value="Other"> Other (please specify below)</label>
+      </div>
+      <div class="branch" id="branch-ai-work-other">
+        <div class="question">
+          <input type="text" id="ai_work_other" placeholder="Which other AI assistant(s)?">
+        </div>
+      </div>
+    </div>
+
+    <!-- Q: Avoid tasks -->
+    <div class="question">
+      <div class="q-label">Are there certain tasks at work you avoid using AI for? <span class="req">*</span></div>
+      <div class="option-group" id="avoids-group">
+        <label class="option-item">
+          <input type="radio" name="avoids_ai" value="Yes"> Yes
+        </label>
+        <label class="option-item">
+          <input type="radio" name="avoids_ai" value="No"> No
+        </label>
+      </div>
+      <div class="branch" id="branch-avoids-yes">
+        <div class="question">
+          <label for="avoided_detail">Which tasks do you avoid, and why?</label>
+          <textarea id="avoided_detail" placeholder="Describe the tasks and your reasons..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q: AI at home -->
+    <div class="question">
+      <div class="q-label">Which, if any, AI assistants (chat interfaces) do you use at home?</div>
+      <span class="q-hint">Select all that apply</span>
+      <div class="option-group" id="ai-home-group">
+        <!-- ADD YOUR OPTIONS HERE -->
+        <label class="option-item"><input type="checkbox" name="ai_home" value="ChatGPT"> ChatGPT</label>
+        <label class="option-item"><input type="checkbox" name="ai_home" value="Claude"> Claude</label>
+        <label class="option-item"><input type="checkbox" name="ai_home" value="Gemini"> Gemini</label>
+        <label class="option-item"><input type="checkbox" name="ai_home" value="Copilot"> Copilot</label>
+        <!-- ADD MORE AS NEEDED -->
+        <label class="option-item"><input type="checkbox" name="ai_home" value="None"> None</label>
+        <label class="option-item"><input type="checkbox" name="ai_home" value="Other"> Other (please specify below)</label>
+      </div>
+      <div class="branch" id="branch-ai-home-other">
+        <div class="question">
+          <input type="text" id="ai_home_other" placeholder="Which other AI assistant(s)?">
+        </div>
+      </div>
+    </div>
+
+    <!-- Q: Why this model -->
+    <div class="question">
+      <label for="why_model">Why do you use this particular model/tool? <span class="req">*</span></label>
+      <textarea id="why_model" placeholder="What made you choose this over alternatives?"></textarea>
+    </div>
+  </div>
+
+  <!-- ============================== -->
+  <!-- SECTION 2: TRANSCRIPTION -->
+  <!-- ============================== -->
+  <div class="section" id="sec-transcription">
+    <div class="section-title">Transcription</div>
+    <div class="section-subtitle">Your use of AI-powered transcription tools</div>
+
+    <!-- Q: Use transcription? -->
+    <div class="question">
+      <div class="q-label">Do you use AI transcription? <span class="req">*</span></div>
+      <div class="option-group" id="transcription-group">
+        <label class="option-item">
+          <input type="radio" name="uses_transcription" value="Yes"> Yes
+        </label>
+        <label class="option-item">
+          <input type="radio" name="uses_transcription" value="No"> No
+        </label>
+      </div>
+    </div>
+
+    <!-- Branch: YES transcription -->
+    <div class="branch" id="branch-transcription-yes">
+      <div class="question">
+        <div class="q-label">Which transcription tool(s) do you use? <span class="req">*</span></div>
+        <span class="q-hint">Select all that apply</span>
+        <div class="option-group" id="transcription-tool-group">
+          <!-- ADD YOUR OPTIONS HERE -->
+          <label class="option-item"><input type="checkbox" name="transcription_tool" value="Otter.ai"> Otter.ai</label>
+          <label class="option-item"><input type="checkbox" name="transcription_tool" value="Microsoft Teams Transcription"> MS Teams Transcription</label>
+          <label class="option-item"><input type="checkbox" name="transcription_tool" value="Google Meet Transcription"> Google Meet Transcription</label>
+          <!-- ADD MORE AS NEEDED -->
+          <label class="option-item"><input type="checkbox" name="transcription_tool" value="Other"> Other (please specify below)</label>
+        </div>
+        <div class="branch" id="branch-transcription-other">
+          <div class="question">
+            <input type="text" id="transcription_tool_other" placeholder="Which other tool(s)?">
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label for="why_transcription">Why do you use this particular tool and not any others?</label>
+        <textarea id="why_transcription" placeholder="What influenced your choice?"></textarea>
+      </div>
+
+      <div class="question">
+        <label for="transcription_country">To the best of your knowledge, which country is the company that develops this transcription software based in?</label>
+        <input type="text" id="transcription_country" placeholder="e.g. United States, United Kingdom">
+      </div>
+    </div>
+
+    <!-- Branch: NO transcription -->
+    <div class="branch" id="branch-transcription-no">
+      <div class="question">
+        <label for="no_transcription_reason">Why don't you use AI transcription?</label>
+        <textarea id="no_transcription_reason" placeholder="What's stopping you or why have you chosen not to?"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== -->
+  <!-- SECTION 3: POINT ALLOCATION -->
+  <!-- ============================== -->
+  <div class="section" id="sec-points">
+    <div class="section-title">What matters to you</div>
+    <div class="section-subtitle">When choosing an AI tool, how important are the following factors? Distribute exactly 100 points across them — more points means more important to you.</div>
+
+    <div class="points-container">
+      <div class="points-header">
+        <div>
+          <div class="points-remaining under" id="pointsRemaining">100</div>
+          <div class="points-label">points remaining</div>
+        </div>
+      </div>
+
+      <div id="pointRows">
+        <!-- These will be shuffled by JS -->
+      </div>
+
+      <div class="points-message" id="pointsMessage"></div>
+    </div>
+  </div>
+
+  <!-- ============================== -->
+  <!-- SECTION 4: FOLLOW-UP -->
+  <!-- ============================== -->
+  <div class="section" id="sec-followup">
+    <div class="section-title">Follow-up session</div>
+    <div class="section-subtitle">We're running short qualitative interviews to go deeper on some of these topics.</div>
+
+    <div class="question">
+      <div class="q-label">Would you be interested in attending a session?</div>
+      <div class="option-group" id="attend-group">
+        <label class="option-item">
+          <input type="radio" name="attend_session" value="Yes"> Yes
+        </label>
+        <label class="option-item">
+          <input type="radio" name="attend_session" value="No"> No, thanks
+        </label>
+      </div>
+    </div>
+
+    <div class="branch" id="branch-attend-yes">
+      <div class="question">
+        <label for="email">Your email address <span class="req">*</span></label>
+        <span class="q-hint">So we can send you a calendar invite</span>
+        <input type="email" id="email" placeholder="name@department.gov.uk">
+      </div>
+      <div class="question">
+        <p style="font-size: 0.92rem; color: var(--text-secondary);">
+          You can book a time that works for you here:
+          <a href="__CALENDLY_LINK__" target="_blank" style="color: var(--accent); font-weight: 600;">Book a session</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== -->
+  <!-- SUBMIT -->
+  <!-- ============================== -->
+  <div class="submit-area">
+    <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">Submit response</button>
+    <div class="submit-status" id="submitStatus"></div>
+  </div>
+
+</div>
+
+<!-- THANK YOU SCREEN -->
+<div class="thank-you" id="thankYou">
+  <h2>Thank you</h2>
+  <p>Your response has been recorded. We appreciate your time.</p>
+</div>
+
+<script>
+// ================================
+// POINT ALLOCATION SETUP
+// ================================
+const pointFactors = [
+  { key: 'pts_company_location', label: 'Where the company is based' },
+  { key: 'pts_data_storage', label: 'Where my data is stored and processed' },
+  { key: 'pts_transparency', label: 'Whether I can see how it\'s built' },
+  { key: 'pts_output_quality', label: 'How good the outputs are' },
+  { key: 'pts_ease_of_use', label: 'How easy it is to use' },
+  { key: 'pts_cost_gov', label: 'How much it costs the government' },
+  { key: 'pts_recommendations', label: 'What others recommend' }
+];
+
+// Shuffle factors
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const shuffled = shuffle([...pointFactors]);
+
+function buildPointRows() {
+  const container = document.getElementById('pointRows');
+  shuffled.forEach(f => {
+    const row = document.createElement('div');
+    row.className = 'point-row';
+    row.innerHTML = `
+      <div class="point-row-label">${f.label}</div>
+      <div class="point-row-input">
+        <input type="number" id="${f.key}" min="0" max="100" value="0"
+               oninput="updatePoints()" onfocus="this.select()">
+      </div>
+      <div class="point-bar"><div class="point-bar-fill" id="${f.key}_bar"></div></div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function updatePoints() {
+  let total = 0;
+  pointFactors.forEach(f => {
+    const val = parseInt(document.getElementById(f.key).value) || 0;
+    total += val;
+    const bar = document.getElementById(f.key + '_bar');
+    bar.style.width = Math.min(val, 100) + '%';
+  });
+
+  const remaining = 100 - total;
+  const el = document.getElementById('pointsRemaining');
+  const msg = document.getElementById('pointsMessage');
+
+  el.textContent = remaining;
+  el.className = 'points-remaining';
+  msg.className = 'points-message';
+
+  if (remaining < 0) {
+    el.classList.add('over');
+    msg.classList.add('show', 'over');
+    msg.textContent = `You've allocated ${total} points — that's ${Math.abs(remaining)} over. Please remove some points.`;
+  } else if (remaining === 0) {
+    el.classList.add('exact');
+    msg.classList.add('show', 'exact');
+    msg.textContent = 'All 100 points allocated.';
+  } else {
+    el.classList.add('under');
+    msg.classList.add('show', 'under');
+    msg.textContent = `${remaining} points left to allocate.`;
+  }
+
+  updateProgress();
+}
+
+buildPointRows();
+
+// ================================
+// BRANCHING LOGIC
+// ================================
+
+// Avoids AI → yes shows textarea
+document.querySelectorAll('input[name="avoids_ai"]').forEach(r => {
+  r.addEventListener('change', () => {
+    toggle('branch-avoids-yes', r.value === 'Yes' && r.checked);
+    updateProgress();
+  });
+});
+
+// Transcription → yes/no branches
+document.querySelectorAll('input[name="uses_transcription"]').forEach(r => {
+  r.addEventListener('change', () => {
+    toggle('branch-transcription-yes', r.value === 'Yes' && r.checked);
+    toggle('branch-transcription-no', r.value === 'No' && r.checked);
+    updateProgress();
+  });
+});
+
+// Attend session → yes shows email + calendly
+document.querySelectorAll('input[name="attend_session"]').forEach(r => {
+  r.addEventListener('change', () => {
+    toggle('branch-attend-yes', r.value === 'Yes' && r.checked);
+    updateProgress();
+  });
+});
+
+// "Other" checkbox → show text input
+function setupOtherBranch(groupName, branchId) {
+  document.querySelectorAll(`input[name="${groupName}"]`).forEach(cb => {
+    cb.addEventListener('change', () => {
+      const otherChecked = document.querySelector(`input[name="${groupName}"][value="Other"]`).checked;
+      toggle(branchId, otherChecked);
+    });
+  });
+}
+setupOtherBranch('ai_work', 'branch-ai-work-other');
+setupOtherBranch('ai_home', 'branch-ai-home-other');
+setupOtherBranch('transcription_tool', 'branch-transcription-other');
+
+function toggle(id, show) {
+  const el = document.getElementById(id);
+  if (show) { el.classList.add('visible'); }
+  else { el.classList.remove('visible'); }
+}
+
+// Highlight selected options
+document.querySelectorAll('.option-item input').forEach(input => {
+  input.addEventListener('change', () => {
+    if (input.type === 'radio') {
+      const groupItems = input.closest('.option-group').querySelectorAll('.option-item');
+      groupItems.forEach(item => item.classList.remove('selected'));
+    }
+    if (input.checked) {
+      input.closest('.option-item').classList.add('selected');
+    } else {
+      input.closest('.option-item').classList.remove('selected');
+    }
+  });
+});
+
+// ================================
+// PROGRESS BAR
+// ================================
+function updateProgress() {
+  const fields = [
+    !!document.getElementById('role').value,
+    !!document.getElementById('department').value,
+    !!document.querySelector('input[name="frequency"]:checked'),
+    !!document.getElementById('tasks_ai').value,
+    document.querySelectorAll('input[name="ai_work"]:checked').length > 0,
+    !!document.querySelector('input[name="avoids_ai"]:checked'),
+    !!document.getElementById('why_model').value,
+    !!document.querySelector('input[name="uses_transcription"]:checked'),
+  ];
+
+  let total = 0;
+  const totalPts = pointFactors.reduce((s, f) => s + (parseInt(document.getElementById(f.key).value) || 0), 0);
+  if (totalPts === 100) total++;
+  const maxFields = fields.length + 1;
+
+  fields.forEach(f => { if (f) total++; });
+  const pct = Math.round((total / maxFields) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// Listen for typing in text fields
+document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+  el.addEventListener('input', updateProgress);
+});
+
+// ================================
+// SUBMIT
+// ================================
+function getChecked(name) {
+  return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(c => c.value);
+}
+
+function getRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+
+function handleSubmit() {
+  const btn = document.getElementById('submitBtn');
+  const status = document.getElementById('submitStatus');
+
+  // Validate required fields
+  const role = document.getElementById('role').value.trim();
+  const dept = document.getElementById('department').value.trim();
+  const freq = getRadio('frequency');
+  const tasks = document.getElementById('tasks_ai').value.trim();
+  const aiWork = getChecked('ai_work');
+  const avoidsAi = getRadio('avoids_ai');
+  const whyModel = document.getElementById('why_model').value.trim();
+  const usesTranscription = getRadio('uses_transcription');
+
+  if (!role || !dept || !freq || !tasks || aiWork.length === 0 || !avoidsAi || !whyModel || !usesTranscription) {
+    status.textContent = 'Please complete all required fields (marked with *) before submitting.';
+    status.className = 'submit-status error';
+    return;
+  }
+
+  // Validate points
+  const totalPts = pointFactors.reduce((s, f) => s + (parseInt(document.getElementById(f.key).value) || 0), 0);
+  if (totalPts !== 100) {
+    status.textContent = `Points must add up to exactly 100. Currently at ${totalPts}.`;
+    status.className = 'submit-status error';
+    return;
+  }
+
+  // Validate email if attending
+  const attend = getRadio('attend_session');
+  const email = document.getElementById('email').value.trim();
+  if (attend === 'Yes' && !email) {
+    status.textContent = 'Please enter your email address for the follow-up session.';
+    status.className = 'submit-status error';
+    return;
+  }
+
+  // Build data object
+  const data = {
+    role: role,
+    department: dept,
+    frequency: freq,
+    tasks_ai: tasks,
+    ai_assistants_work: aiWork.includes('Other')
+      ? [...aiWork.filter(v => v !== 'Other'), document.getElementById('ai_work_other').value.trim()].filter(Boolean)
+      : aiWork,
+    avoids_ai: avoidsAi,
+    avoided_tasks_detail: document.getElementById('avoided_detail').value.trim(),
+    ai_assistants_home: (() => {
+      const home = getChecked('ai_home');
+      if (home.includes('Other')) {
+        return [...home.filter(v => v !== 'Other'), document.getElementById('ai_home_other').value.trim()].filter(Boolean);
+      }
+      return home;
+    })(),
+    why_model: whyModel,
+    uses_transcription: usesTranscription,
+    transcription_tool: (() => {
+      const tools = getChecked('transcription_tool');
+      if (tools.includes('Other')) {
+        return [...tools.filter(v => v !== 'Other'), document.getElementById('transcription_tool_other').value.trim()].filter(Boolean);
+      }
+      return tools;
+    })(),
+    why_transcription: document.getElementById('why_transcription').value.trim(),
+    transcription_country: document.getElementById('transcription_country').value.trim(),
+    no_transcription_reason: document.getElementById('no_transcription_reason').value.trim(),
+    pts_company_location: parseInt(document.getElementById('pts_company_location').value) || 0,
+    pts_data_storage: parseInt(document.getElementById('pts_data_storage').value) || 0,
+    pts_transparency: parseInt(document.getElementById('pts_transparency').value) || 0,
+    pts_output_quality: parseInt(document.getElementById('pts_output_quality').value) || 0,
+    pts_ease_of_use: parseInt(document.getElementById('pts_ease_of_use').value) || 0,
+    pts_cost_gov: parseInt(document.getElementById('pts_cost_gov').value) || 0,
+    pts_recommendations: parseInt(document.getElementById('pts_recommendations').value) || 0,
+    attend_session: attend,
+    email: email
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+  status.textContent = '';
+
+  // Google Form submission
+  const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfLntHFhOaqa4mo97Dvyzl2Y0Px9-BwLzhhjWxlxwY1TmylTg/formResponse';
+
+  const formData = new URLSearchParams();
+  formData.append('entry.105985830', data.role);
+  formData.append('entry.463939568', data.department);
+  formData.append('entry.645425134', data.frequency);
+  formData.append('entry.1525440694', data.tasks_ai);
+  formData.append('entry.1050999679', (data.ai_assistants_work || []).join(', '));
+  formData.append('entry.1070960364', data.avoids_ai);
+  formData.append('entry.686009312', data.avoided_tasks_detail);
+  formData.append('entry.133235383', (data.ai_assistants_home || []).join(', '));
+  formData.append('entry.1386785450', data.why_model);
+  formData.append('entry.1265858292', data.uses_transcription);
+  formData.append('entry.392373618', (data.transcription_tool || []).join(', '));
+  formData.append('entry.1089928032', data.why_transcription);
+  formData.append('entry.1731455027', data.transcription_country);
+  formData.append('entry.552326268', data.no_transcription_reason);
+  formData.append('entry.1815693161', String(data.pts_company_location));
+  formData.append('entry.84500258', String(data.pts_data_storage));
+  formData.append('entry.1497456689', String(data.pts_transparency));
+  formData.append('entry.885455114', String(data.pts_output_quality));
+  formData.append('entry.1811438691', String(data.pts_ease_of_use));
+  formData.append('entry.1238191707', String(data.pts_cost_gov));
+  formData.append('entry.564606564', String(data.pts_recommendations));
+  formData.append('entry.507741818', data.attend_session);
+  formData.append('entry.534379984', data.email);
+  formData.append('entry.2130020978', new Date().toISOString());
+
+  fetch(FORM_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formData.toString()
+  })
+  .then(() => {
+    document.getElementById('surveyForm').style.display = 'none';
+    document.getElementById('thankYou').style.display = 'block';
+    document.getElementById('progressBar').style.width = '100%';
+  })
+  .catch(err => {
+    btn.disabled = false;
+    btn.textContent = 'Submit response';
+    status.textContent = 'Something went wrong. Please try again.';
+    status.className = 'submit-status error';
+  });
+}
+
+// Init progress
+updateProgress();
+</script>
+
+</body>
+</html>
